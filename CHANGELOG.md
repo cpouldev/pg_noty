@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/cpouldev/pg_noty/compare/v0.2.0...v0.2.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **cli:** stagger partition retries and report persistent lock contention ([8f69354](https://github.com/cpouldev/pg_noty/commit/8f693544b42ca7fc767fed57d1d89cfa136d4615))
+
 ## [0.2.0](https://github.com/cpouldev/pg_noty/compare/v0.1.0...v0.2.0) (2026-10-23)
 
 
