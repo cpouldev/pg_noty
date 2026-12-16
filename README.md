@@ -527,7 +527,7 @@ present. `/metrics` is Prometheus.
 | `pg_noty_dead_events_total` | Events that exhausted their retries. |
 | `pg_noty_delivery_duration_seconds` | Destination latency. |
 | `pg_noty_delivery_attempts_total` | Attempt count, including retries. |
-| `pg_noty_partition_coverage_seconds` | How far ahead partitions exist. |
+| `pg_noty_partition_coverage_seconds` | Seconds missing from the configured precreation horizon. Zero means full coverage. |
 | `pg_noty_default_partition_rows` | Non-zero means a range was missed; see the runbook below. |
 | `pg_noty_retention_blocked_total` | Retention could not drop a partition. |
 | `pg_noty_reconcile_duration_seconds` | Reconcile cost. |

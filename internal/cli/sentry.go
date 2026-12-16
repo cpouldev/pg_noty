@@ -37,6 +37,19 @@ func (handler *sentryHandler) Enabled(ctx context.Context, level slog.Level) boo
 func (handler *sentryHandler) Handle(ctx context.Context, record slog.Record) error {
 	localErr := handler.local.Handle(ctx, record.Clone())
 	if handler.report.Enabled(ctx, record.Level) {
+		if retrying, maintenance := ctx.Value(retryingPartitionDDL{}).(bool); maintenance {
+			// Detailed refusals and summaries remain in local logs and metrics.
+			localOnly := false
+			record.Attrs(func(a slog.Attr) bool {
+				if a.Key == "partition_summary" || (a.Key == "partition_lock_timeout" && !retrying) {
+					localOnly = a.Value.Equal(slog.BoolValue(true))
+				}
+				return !localOnly
+			})
+			if localOnly {
+				return localErr
+			}
+		}
 		return errors.Join(localErr, handler.report.Handle(ctx, record))
 	}
 	return localErr

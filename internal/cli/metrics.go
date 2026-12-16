@@ -45,7 +45,7 @@ func newMetrics(logger *slog.Logger, stats *schema.MaintenanceStats) *metrics {
 	result.deadEvents = newLiveDeadCounter()
 	result.partitionCoverage = prometheus.NewGauge(
 		prometheus.GaugeOpts{
-			Name: "pg_noty_partition_coverage_seconds", Help: "partition coverage",
+			Name: "pg_noty_partition_coverage_seconds", Help: "Seconds missing from the partition precreation horizon (zero is full coverage).",
 		},
 	)
 	result.defaultRows = prometheus.NewGaugeFunc(

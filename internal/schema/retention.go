@@ -65,6 +65,7 @@ func ApplyRetention(ctx context.Context, on beginner, cfg config.Config, opts Op
 	settled, refused := run.dropExpired(ctx, PlanMaintenance(seen.now, cfg, seen.partitions).Drop)
 	run.opts.Logger.LogAttrs(
 		ctx, levelOf(settled.Outcome), retentionSettledMessage,
+		slog.Bool("partition_summary", true),
 		slog.String(logOutcome, string(settled.Outcome)), slog.Int(logDropped, settled.Dropped),
 	)
 	return settled, refused
@@ -94,6 +95,7 @@ func (run pass) dropExpired(ctx context.Context, expired []Range) (Result, error
 			run.countDropRefusal(err)
 			run.opts.Logger.LogAttrs(
 				ctx, levelOf(OutcomeFailed), retentionRefusedMessage,
+				slog.Bool("partition_lock_timeout", errors.Is(err, ErrLockTimeout)),
 				slog.String(logRange, ranged.Name), slog.String(logExtent, extentOf(ranged)),
 				slog.String(logRemedy, remedyForDrop(err)), slog.String(logCause, failure.Error()),
 			)

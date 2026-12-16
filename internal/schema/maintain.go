@@ -63,6 +63,7 @@ func Maintain(ctx context.Context, on beginner, cfg config.Config, opts Options)
 	settled, refused := run.converge(ctx, PlanMaintenance(seen.now, cfg, seen.partitions).Create)
 	run.opts.Logger.LogAttrs(
 		ctx, levelOf(settled.Outcome), settledMessage,
+		slog.Bool("partition_summary", true),
 		slog.String(logOutcome, string(settled.Outcome)), slog.Int(logCreated, settled.Created),
 		slog.Int64(logDefaultRows, seen.defaultRows),
 	)
@@ -138,6 +139,7 @@ func (run pass) converge(ctx context.Context, wanted []Range) (Result, error) {
 			run.countRefusal(err)
 			run.opts.Logger.LogAttrs(
 				ctx, levelOf(OutcomeFailed), refusedMessage,
+				slog.Bool("partition_lock_timeout", errors.Is(err, ErrLockTimeout)),
 				slog.String(logRange, ranged.Name), slog.String(logExtent, extentOf(ranged)),
 				slog.String(logRemedy, remedyFor(err)), slog.String(logCause, failure.Error()),
 			)

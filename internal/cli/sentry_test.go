@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -155,3 +156,19 @@ func newTestSentryHub(t *testing.T) (*sentry.Hub, *sentry.MockTransport) {
 }
 
 const testSentryDSN = "https://public@example.com/1"
+
+func TestPartitionContentionReporting(t *testing.T) {
+	hub, transport := newTestSentryHub(t)
+	var output bytes.Buffer
+	logger := withSentry(slog.New(slog.NewTextHandler(&output, nil)), hub)
+	first := context.WithValue(t.Context(), retryingPartitionDDL{}, false)
+	retry := context.WithValue(t.Context(), retryingPartitionDDL{}, true)
+	logger.ErrorContext(first, "contended", "partition_lock_timeout", true)
+	logger.ErrorContext(first, "other refusal", "partition_lock_timeout", false)
+	logger.ErrorContext(retry, "still contended", "partition_lock_timeout", true)
+	logger.ErrorContext(retry, "summary", "partition_summary", true)
+	events := transport.Events()
+	if len(events) != 2 || events[0].Message != "other refusal" || events[1].Message != "still contended" || strings.Count(output.String(), "level=ERROR") != 4 {
+		t.Fatalf("events=%v logs=%s", events, output.String())
+	}
+}
